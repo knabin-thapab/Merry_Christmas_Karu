@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#0d4a46" />
+      <stop offset="65%" stop-color="#031c20" />
+      <stop offset="100%" stop-color="#010e11" />
+    </radialGradient>
+    <linearGradient id="heart" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#ff9ab8" />
+      <stop offset="48%" stop-color="#e84b7a" />
+      <stop offset="100%" stop-color="#a81b46" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="54%" r="38%">
+      <stop offset="0%" stop-color="#ff7ba3" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#ff7ba3" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <circle cx="32" cy="34" r="24" fill="url(#glow)" />
+
+  <!-- Glowing romantic heart -->
+  <path
+    d="M32 50 C20 42, 12 34, 12 24.5 C12 18.2, 17 13.5, 22.8 13.5 C26.7 13.5, 30.1 15.6, 32 18.8 C33.9 15.6, 37.3 13.5, 41.2 13.5 C47 13.5, 52 18.2, 52 24.5 C52 34, 44 42, 32 50 Z"
+    fill="url(#heart)"
+  />
+  <!-- Soft glossy highlight -->
+  <ellipse cx="22.5" cy="22.5" rx="4.2" ry="2.6" transform="rotate(-32 22.5 22.5)" fill="#fff0f5" opacity="0.58" />
+
+  <!-- Tiny golden Christmas star sparkle -->
+  <path
+    d="M47 11 L48.3 15 L52.3 16.3 L48.3 17.6 L47 21.6 L45.7 17.6 L41.7 16.3 L45.7 15 Z"
+    fill="#ffe89c"
+  />
+</svg>
