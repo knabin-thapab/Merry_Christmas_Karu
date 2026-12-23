@@ -1,0 +1,363 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #021417;
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-romantic {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.opening-backdrop {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(16, 86, 78, 0.44) 0%, rgba(4, 30, 34, 0.88) 54%, rgba(1, 10, 13, 0.99) 100%);
+}
+
+.gift-ambient-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 208, 122, 0.32) 0%,
+    rgba(218, 92, 122, 0.14) 44%,
+    rgba(0, 0, 0, 0) 74%
+  );
+}
+
+.gift-ground-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 6, 8, 0.72) 0%,
+    rgba(0, 8, 10, 0.35) 52%,
+    rgba(0, 0, 0, 0) 76%
+  );
+}
+
+/* Realistic 3D CSS perspective gift box */
+.gift-stage {
+  --box-w: 126px;
+  --box-h: 92px;
+  --lid-w: 138px;
+  --lid-h: 26px;
+  perspective: 920px;
+}
+
+@media (min-width: 640px) {
+  .gift-stage {
+    --box-w: 146px;
+    --box-h: 108px;
+    --lid-w: 158px;
+    --lid-h: 30px;
+  }
+}
+
+.gift-cube {
+  position: relative;
+  width: var(--box-w);
+  height: var(--box-h);
+  transform-style: preserve-3d;
+  transform: rotateX(-19deg) rotateY(-28deg);
+  will-change: transform;
+}
+
+.gift-face {
+  position: absolute;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+}
+
+/* Matte crimson velvet wrapping paper with subtle woven sheen */
+.gift-velvet-front {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(158deg, #bc1e3a 0%, #99132b 52%, #6d0b1d 100%);
+  box-shadow:
+    inset 0 12px 18px rgba(0, 0, 0, 0.42),
+    inset 1px 0 0 rgba(255, 210, 200, 0.14),
+    inset -1px 0 0 rgba(0, 0, 0, 0.28);
+}
+
+.gift-velvet-side {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(170deg, #860e24 0%, #5c0818 58%, #3c040f 100%);
+  box-shadow:
+    inset 0 12px 18px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.gift-velvet-bottom {
+  background: radial-gradient(circle at 50% 50%, #4b0614 0%, #2b030c 100%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7);
+}
+
+.gift-velvet-top {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.022) 0px,
+      rgba(255, 255, 255, 0.022) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 35% 30%, #e03c58 0%, #b51a36 52%, #7f0d22 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 225, 220, 0.28),
+    inset 0 -1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.gift-bow-plane {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  transform-origin: center bottom;
+}
+
+.gift-lid-front {
+  background:
+    linear-gradient(168deg, #d12846 0%, #a51630 58%, #770d20 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 220, 0.28),
+    0 5px 10px rgba(0, 0, 0, 0.38);
+}
+
+.gift-lid-side {
+  background:
+    linear-gradient(175deg, #98132b 0%, #68091b 65%, #460512 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 200, 195, 0.12),
+    0 5px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Woven champagne-gold satin silk ribbon */
+.gift-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 20px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    #805518 0%,
+    #cfa042 22%,
+    #fff1c2 46%,
+    #e6bc61 68%,
+    #7f5216 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 240, 0.35),
+    1px 0 3px rgba(0, 0, 0, 0.28),
+    -1px 0 3px rgba(0, 0, 0, 0.28);
+}
+
+.gift-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 20px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    180deg,
+    #805518 0%,
+    #d6a749 24%,
+    #fff1c2 48%,
+    #e2b75a 72%,
+    #7f5216 100%
+  );
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    0 -1px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* Warm light pouring from inside when lid lifts */
+.gift-interior-light {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 252, 232, 0.98) 0%,
+    rgba(255, 210, 102, 0.85) 36%,
+    rgba(255, 138, 62, 0.38) 68%,
+    rgba(80, 14, 24, 0.95) 100%
+  );
+}
+
+.gift-lid-assembly {
+  position: absolute;
+  left: calc((var(--box-w) - var(--lid-w)) / 2);
+  top: -10px;
+  width: var(--lid-w);
+  height: var(--lid-h);
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  transform: translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 750ms ease 260ms;
+}
+
+.gift-lid-assembly.is-open {
+  transform: translate3d(18px, -84px, -38px) rotateX(56deg) rotateZ(20deg);
+  opacity: 0;
+}
+
+.gift-light-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 48%;
+  width: 220px;
+  height: 220px;
+  transform: translateX(-50%) scale(0.25);
+  border-radius: 50%;
+  background: conic-gradient(
+    from 180deg at 50% 90%,
+    rgba(255, 230, 160, 0) 0deg,
+    rgba(255, 236, 175, 0.45) 18deg,
+    rgba(255, 200, 100, 0.08) 34deg,
+    rgba(255, 242, 192, 0.52) 52deg,
+    rgba(255, 210, 120, 0.05) 70deg,
+    rgba(255, 238, 180, 0.42) 86deg,
+    rgba(255, 230, 160, 0) 110deg
+  );
+  opacity: 0;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 600ms ease;
+  pointer-events: none;
+}
+
+.gift-light-beam.is-open {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.22);
+}
+
+.ending-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(1, 14, 17, 0.88) 0%,
+    rgba(1, 15, 18, 0.64) 44%,
+    rgba(2, 18, 21, 0.24) 76%,
+    rgba(2, 20, 23, 0) 100%
+  );
+}
+
+.ending-text-shadow {
+  text-shadow: 0 2px 16px rgba(0, 10, 12, 0.88), 0 1px 4px rgba(0, 8, 10, 0.92);
+}
+
+.safe-top-right {
+  top: max(0.85rem, calc(env(safe-area-inset-top) + 0.5rem));
+  right: max(0.85rem, calc(env(safe-area-inset-right) + 0.5rem));
+}
+
+.safe-top-left {
+  top: max(0.85rem, calc(env(safe-area-inset-top) + 0.5rem));
+  left: max(0.85rem, calc(env(safe-area-inset-left) + 0.5rem));
+}
+
+.safe-bottom-pad {
+  padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.85rem));
+  padding-left: max(1.1rem, calc(env(safe-area-inset-left) + 0.75rem));
+  padding-right: max(1.1rem, calc(env(safe-area-inset-right) + 0.75rem));
+}
+
+@keyframes giftIdleBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes giftSparkRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx, 0px)), var(--sy, -140px)) scale(1.15);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes noteEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-gift-bob {
+  animation: giftIdleBob 3.8s ease-in-out infinite;
+}
+
+.animate-gift-spark {
+  animation: giftSparkRise 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--sd, 0ms);
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle var(--twinkle-dur, 3s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.animate-note-enter {
+  animation: noteEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gift-bob,
+  .animate-gift-spark,
+  .animate-star-twinkle,
+  .animate-note-enter {
+    animation: none;
+  }
+}
+
+canvas {
+  display: block;
+  outline: none;
+  touch-action: none;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "3D Holiday Tree",
+  "description": "An interactive 3D animated Christmas tree with spiraling fairy lights, glossy red and gold baubles, falling snow, and a glowing star topper.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
