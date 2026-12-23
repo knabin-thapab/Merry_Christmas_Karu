@@ -208,7 +208,7 @@ function createBarkTextures(maxAnisotropy: number): {
   color: THREE.CanvasTexture;
   bump: THREE.CanvasTexture;
 } {
-  const w = 256;
+  const w = 512;
   const h = 512;
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = w;
@@ -222,42 +222,140 @@ function createBarkTextures(maxAnisotropy: number): {
 
   const rand = mulberry32(33921);
 
-  cCtx.fillStyle = '#5c2b16';
+  // Deep weathered espresso-brown base inside bark crevices
+  cCtx.fillStyle = '#251710';
   cCtx.fillRect(0, 0, w, h);
-  bCtx.fillStyle = '#808080';
+  bCtx.fillStyle = '#262626';
   bCtx.fillRect(0, 0, w, h);
 
-  // Vertical fibrous pine bark furrows
-  for (let i = 0; i < 160; i++) {
-    const x = rand() * w;
-    const width = 2 + rand() * 8;
-    const dark = rand() > 0.45;
-    cCtx.fillStyle = dark
-      ? `rgba(42, 18, 9, ${0.28 + rand() * 0.45})`
-      : `rgba(122, 62, 32, ${0.22 + rand() * 0.38})`;
-    bCtx.fillStyle = dark
-      ? `rgba(30, 30, 30, ${0.3 + rand() * 0.4})`
-      : `rgba(215, 215, 215, ${0.28 + rand() * 0.4})`;
+  // Layered organic wavy bark plates (interlocking Nordmann fir / spruce ridges)
+  for (let i = 0; i < 420; i++) {
+    const startX = rand() * w;
+    const startY = rand() * h;
+    const segLen = 38 + rand() * 110;
+    const width = 6 + rand() * 18;
+    const tone = rand();
 
-    let y = 0;
-    while (y < h) {
-      const segH = 18 + rand() * 70;
-      const offsetX = (rand() - 0.5) * 4;
-      cCtx.fillRect(x + offsetX, y, width, segH);
-      bCtx.fillRect(x + offsetX, y, width, segH);
-      y += segH + rand() * 14;
+    let col: string;
+    let bumpVal: number;
+    if (tone < 0.24) {
+      col = `rgba(34, 21, 14, ${0.65 + rand() * 0.3})`;
+      bumpVal = Math.floor(32 + rand() * 35);
+    } else if (tone < 0.62) {
+      col = `rgba(74, 47, 31, ${0.55 + rand() * 0.35})`;
+      bumpVal = Math.floor(115 + rand() * 50);
+    } else if (tone < 0.9) {
+      col = `rgba(104, 68, 44, ${0.42 + rand() * 0.34})`;
+      bumpVal = Math.floor(175 + rand() * 45);
+    } else {
+      // Subtle weathered warm cinnamon rim highlight
+      col = `rgba(128, 89, 58, ${0.32 + rand() * 0.28})`;
+      bumpVal = Math.floor(210 + rand() * 35);
+    }
+
+    const drift1 = (rand() - 0.5) * 14;
+    const drift2 = (rand() - 0.5) * 14;
+
+    // Wrap horizontally and vertically so tiling seams never show
+    for (const ox of [-w, 0, w]) {
+      for (const oy of [-h, 0, h]) {
+        const x0 = startX + ox;
+        const y0 = startY + oy;
+        if (x0 < -40 || x0 > w + 40 || y0 < -segLen || y0 > h + segLen) continue;
+
+        cCtx.strokeStyle = col;
+        cCtx.lineWidth = width;
+        cCtx.lineCap = 'round';
+        cCtx.beginPath();
+        cCtx.moveTo(x0, y0);
+        cCtx.bezierCurveTo(
+          x0 + drift1,
+          y0 + segLen * 0.33,
+          x0 + drift2,
+          y0 + segLen * 0.66,
+          x0 + drift1 * 0.5,
+          y0 + segLen
+        );
+        cCtx.stroke();
+
+        bCtx.strokeStyle = `rgba(${bumpVal}, ${bumpVal}, ${bumpVal}, 0.68)`;
+        bCtx.lineWidth = width * 0.88;
+        bCtx.lineCap = 'round';
+        bCtx.beginPath();
+        bCtx.moveTo(x0, y0);
+        bCtx.bezierCurveTo(
+          x0 + drift1,
+          y0 + segLen * 0.33,
+          x0 + drift2,
+          y0 + segLen * 0.66,
+          x0 + drift1 * 0.5,
+          y0 + segLen
+        );
+        bCtx.stroke();
+      }
     }
   }
 
-  // Subtle horizontal knots
-  for (let i = 0; i < 24; i++) {
+  // Fine dark vertical bark cracks carving sharp relief between plates
+  for (let i = 0; i < 190; i++) {
+    const startX = rand() * w;
+    const startY = rand() * h;
+    const segLen = 28 + rand() * 90;
+    const drift = (rand() - 0.5) * 10;
+    cCtx.strokeStyle = `rgba(18, 10, 6, ${0.55 + rand() * 0.35})`;
+    cCtx.lineWidth = 1.2 + rand() * 2.4;
+    cCtx.beginPath();
+    cCtx.moveTo(startX, startY);
+    cCtx.quadraticCurveTo(startX + drift, startY + segLen * 0.5, startX + drift * 0.4, startY + segLen);
+    cCtx.stroke();
+
+    bCtx.strokeStyle = 'rgba(10, 10, 10, 0.72)';
+    bCtx.lineWidth = 1.6 + rand() * 2.2;
+    bCtx.beginPath();
+    bCtx.moveTo(startX, startY);
+    bCtx.quadraticCurveTo(startX + drift, startY + segLen * 0.5, startX + drift * 0.4, startY + segLen);
+    bCtx.stroke();
+  }
+
+  // Subtle weathered bark knots (old branch scars)
+  for (let i = 0; i < 18; i++) {
     const x = rand() * w;
     const y = rand() * h;
-    const rx = 5 + rand() * 10;
-    const ry = 2 + rand() * 4;
-    cCtx.fillStyle = 'rgba(30, 12, 6, 0.35)';
+    const rx = 7 + rand() * 11;
+    const ry = 4 + rand() * 6;
+    const rot = (rand() - 0.5) * 0.35;
+
+    cCtx.save();
+    cCtx.translate(x, y);
+    cCtx.rotate(rot);
+    const knotGrad = cCtx.createRadialGradient(0, 0, 1, 0, 0, rx);
+    knotGrad.addColorStop(0, 'rgba(20, 11, 7, 0.88)');
+    knotGrad.addColorStop(0.55, 'rgba(62, 37, 22, 0.58)');
+    knotGrad.addColorStop(1, 'rgba(110, 72, 46, 0)');
+    cCtx.fillStyle = knotGrad;
     cCtx.beginPath();
-    cCtx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    cCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.restore();
+
+    bCtx.save();
+    bCtx.translate(x, y);
+    bCtx.rotate(rot);
+    bCtx.fillStyle = 'rgba(18, 18, 18, 0.6)';
+    bCtx.beginPath();
+    bCtx.ellipse(0, 0, rx * 0.65, ry * 0.65, 0, 0, Math.PI * 2);
+    bCtx.fill();
+    bCtx.restore();
+  }
+
+  // Very delicate pale sage-grey lichen flecks for lived-in forest realism
+  for (let i = 0; i < 80; i++) {
+    const x = rand() * w;
+    const y = rand() * h;
+    const r = 1.5 + rand() * 4.5;
+    cCtx.fillStyle = `rgba(112, 118, 96, ${0.12 + rand() * 0.14})`;
+    cCtx.beginPath();
+    cCtx.ellipse(x, y, r * (0.8 + rand() * 0.6), r * 0.65, rand() * Math.PI, 0, Math.PI * 2);
     cCtx.fill();
   }
 
@@ -265,13 +363,13 @@ function createBarkTextures(maxAnisotropy: number): {
   color.colorSpace = THREE.SRGBColorSpace;
   color.wrapS = THREE.RepeatWrapping;
   color.wrapT = THREE.RepeatWrapping;
-  color.repeat.set(2, 2);
+  color.repeat.set(2, 3);
   color.anisotropy = maxAnisotropy;
 
   const bump = new THREE.CanvasTexture(bumpCanvas);
   bump.wrapS = THREE.RepeatWrapping;
   bump.wrapT = THREE.RepeatWrapping;
-  bump.repeat.set(2, 2);
+  bump.repeat.set(2, 3);
   bump.anisotropy = maxAnisotropy;
 
   return { color, bump };

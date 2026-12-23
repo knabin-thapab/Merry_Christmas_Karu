@@ -272,6 +272,8 @@ export class ChristmasTreeScene {
   private bloomPass: UnrealBloomPass | null = null;
 
   private readonly treeRoot: THREE.Group;
+  private trunkGroup!: THREE.Group;
+  private rootGroup!: THREE.Group;
   private readonly starGroup: THREE.Group;
   private readonly starHaloSprite: THREE.Sprite;
   private readonly starRaysSprite: THREE.Sprite;
@@ -661,32 +663,115 @@ export class ChristmasTreeScene {
   }
 
   private buildTrunk(): void {
-    // Organic flared wooden pine trunk using LatheGeometry seated solidly in the snow mound
-    const profile: THREE.Vector2[] = [
-      new THREE.Vector2(0.32, -0.14),
-      new THREE.Vector2(0.25, 0.06),
-      new THREE.Vector2(0.21, 0.35),
-      new THREE.Vector2(0.185, 0.85),
-      new THREE.Vector2(0.155, 1.55),
-      new THREE.Vector2(0.115, 2.75),
-      new THREE.Vector2(0.065, 4.35),
-      new THREE.Vector2(0.022, 5.55),
-      new THREE.Vector2(0.004, 5.88),
-    ];
-    const geo = new THREE.LatheGeometry(profile, 18);
-    const mat = new THREE.MeshStandardMaterial({
+    const barkMat = new THREE.MeshStandardMaterial({
       map: this.textures.barkColor,
       bumpMap: this.textures.barkBump,
-      bumpScale: 0.055,
-      color: '#a3562f',
-      roughness: 0.9,
-      metalness: 0.04,
+      bumpScale: 0.095,
+      color: '#c2a690',
+      roughness: 0.94,
+      metalness: 0.01,
     });
-    const trunk = new THREE.Mesh(geo, mat);
+
+    // Organic sculpted pine trunk with subtle natural sway, bark fluting & root flare
+    const height = 5.88;
+    const baseDepth = -0.14;
+    const totalHeight = height - baseDepth;
+    const radialSegs = 28;
+    const heightSegs = 30;
+    const geo = new THREE.CylinderGeometry(1, 1, totalHeight, radialSegs, heightSegs, false);
+    // Shift pivot so y = 0 sits cleanly at the snow line
+    geo.translate(0, baseDepth + totalHeight * 0.5, 0);
+
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const t = Math.max(0, Math.min(1, (vy - baseDepth) / totalHeight));
+      const angle = Math.atan2(vz, vx);
+      const dist = Math.hypot(vx, vz);
+
+      // Realistic tapered fir trunk profile with pronounced flared root collar
+      let rBase: number;
+      if (t < 0.14) {
+        const ft = 1 - t / 0.14;
+        rBase = 0.21 + 0.125 * ft * ft;
+      } else {
+        const ut = (t - 0.14) / 0.86;
+        rBase = 0.21 * Math.pow(1 - ut, 1.18) + 0.012;
+      }
+
+      // 5 organic root-buttress flutes near the snow base + subtle vertical bark ridges
+      const flareEnv = Math.pow(Math.max(0, 1 - t / 0.22), 2.1);
+      const buttress = flareEnv * (0.055 * Math.cos(angle * 5 + 0.4) + 0.025 * Math.sin(angle * 3 - 0.8));
+      const ridge =
+        (1 - t * 0.72) *
+        (0.012 * Math.sin(angle * 9 + t * 5.2) + 0.008 * Math.cos(angle * 13 - t * 7.8));
+      // Subtle knotty horizontal swellings where tiers branch out
+      const knotRing = 0.009 * Math.sin(t * Math.PI * 14.0) * (1 - t * 0.55);
+
+      const finalR = Math.max(0.006, dist * (rBase + buttress + ridge + knotRing));
+
+      // Gentle organic S-bend so trunk never looks ruler-straight
+      const bendX = Math.sin(t * Math.PI * 1.35) * 0.042 * t;
+      const bendZ = Math.cos(t * Math.PI * 1.15) * 0.026 * t * (1 - t * 0.35);
+
+      const nx = dist > 1e-4 ? (vx / dist) * finalR + bendX : bendX;
+      const nz = dist > 1e-4 ? (vz / dist) * finalR + bendZ : bendZ;
+      pos.setXYZ(i, nx, vy, nz);
+    }
+
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+
+    this.trunkGroup = new THREE.Group();
+    const trunk = new THREE.Mesh(geo, barkMat);
     trunk.castShadow = !this.isSoftwareGl;
     trunk.receiveShadow = !this.isSoftwareGl;
-    this.treeRoot.add(trunk);
-    this.disposables.push(geo, mat);
+    this.trunkGroup.add(trunk);
+    this.treeRoot.add(this.trunkGroup);
+    this.disposables.push(geo, barkMat);
+
+    // 5 sculpted woody root buttresses gripping into the snow mound around the trunk base
+    this.rootGroup = new THREE.Group();
+    const rootCount = 5;
+    for (let i = 0; i < rootCount; i++) {
+      const a = (i / rootCount) * Math.PI * 2 + 0.35 + (i % 2 === 0 ? 0.14 : -0.1);
+      const len = 0.48 + (i % 3) * 0.1;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.cos(a) * 0.12, 0.24, Math.sin(a) * 0.12),
+        new THREE.Vector3(Math.cos(a + 0.08) * (len * 0.48), 0.11, Math.sin(a + 0.08) * (len * 0.48)),
+        new THREE.Vector3(Math.cos(a - 0.04) * (len * 0.82), 0.025, Math.sin(a - 0.04) * (len * 0.82)),
+        new THREE.Vector3(Math.cos(a) * len, -0.09, Math.sin(a) * len),
+      ]);
+      const rootGeo = new THREE.TubeGeometry(curve, 12, 0.082, 8, false);
+      const rPos = rootGeo.attributes.position as THREE.BufferAttribute;
+      for (let j = 0; j < rPos.count; j++) {
+        const rx = rPos.getX(j);
+        const ry = rPos.getY(j);
+        const rz = rPos.getZ(j);
+        const radial = Math.hypot(rx, rz);
+        const taper = Math.max(0.45, 1.0 - (radial / len) * 0.48);
+        const center = curve.getPoint(Math.max(0, Math.min(1, (radial - 0.1) / (len - 0.1))));
+        rPos.setXYZ(
+          j,
+          center.x + (rx - center.x) * taper,
+          center.y + (ry - center.y) * taper,
+          center.z + (rz - center.z) * taper
+        );
+      }
+      rPos.needsUpdate = true;
+      rootGeo.computeVertexNormals();
+      rootGeo.computeBoundingSphere();
+
+      const rootMesh = new THREE.Mesh(rootGeo, barkMat);
+      rootMesh.castShadow = !this.isSoftwareGl;
+      rootMesh.receiveShadow = !this.isSoftwareGl;
+      this.rootGroup.add(rootMesh);
+      this.disposables.push(rootGeo);
+    }
+    this.treeRoot.add(this.rootGroup);
   }
 
   private buildPineBoughs(): void {
@@ -1569,6 +1654,18 @@ export class ChristmasTreeScene {
   }
 
   private updateSceneAtTime(elapsed: number): void {
+    // 0. Real organic wood growth: trunk shoots upward & thickens ahead of the sprouting boughs
+    const trunkT = Math.max(0, Math.min(1, elapsed / 5.85));
+    const trunkLead = 0.55 * trunkT + 0.45 * Math.pow(trunkT, 0.72);
+    const trunkHeightScale = 0.15 + 0.85 * trunkLead;
+    const trunkGirthScale = 0.58 + 0.42 * easeOutCubic(Math.min(1, elapsed / 4.2));
+    this.trunkGroup.scale.set(trunkGirthScale, trunkHeightScale, trunkGirthScale);
+
+    const rootT = easeOutCubic(Math.min(1, elapsed / 2.2));
+    const rootSpread = 0.52 + 0.48 * rootT;
+    const rootHeight = 0.45 + 0.55 * rootT;
+    this.rootGroup.scale.set(rootSpread, rootHeight, rootSpread);
+
     // 1. Update lush spiraling pine boughs
     for (let i = 0; i < this.boughs.length; i++) {
       const b = this.boughs[i];

@@ -27,6 +27,23 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'resolve-og-image-origin',
+        transformIndexHtml(html: string): string {
+          const vercelHost =
+            process.env.VERCEL_ENV === 'preview'
+              ? process.env.VERCEL_URL
+              : process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+          if (!vercelHost) {
+            return html;
+          }
+          const origin = `https://${vercelHost.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+          return html.replaceAll(
+            'https://merrychristmaskaru.vercel.app/og-karu.jpg',
+            `${origin}/og-karu.jpg`
+          );
+        },
+      },
     ],
     // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.

@@ -16,12 +16,6 @@ const HEART_NOTES: readonly string[] = [
   'Merry Christmas, princess! Keep that beautiful smile forever. 🎀❤️',
 ];
 
-const STORY_LINES: ReadonlyArray<{ text: string; start: number; end: number }> = [
-  { text: 'Maya, yo tree timro lagi…', start: 0.3, end: 2.55 },
-  { text: 'Harek batti ma ek choti timlai samjheko xu', start: 2.7, end: 5.1 },
-  { text: 'Ani tyo tara? Tyo ta timi nai hau ✨', start: 5.25, end: 8.1 },
-];
-
 const OPENING_STARS: ReadonlyArray<{
   left: string;
   top: string;
@@ -617,7 +611,6 @@ export default function App() {
   const [phase, setPhase] = useState<'opening' | 'fading' | 'active'>('opening');
   const [muted, setMuted] = useState(false);
   const [treeBuilt, setTreeBuilt] = useState(false);
-  const [storyIndex, setStoryIndex] = useState<number>(-1);
   const [foundIds, setFoundIds] = useState<number[]>([]);
   const [activeNoteId, setActiveNoteId] = useState<number | null>(null);
   const [finaleVisible, setFinaleVisible] = useState(false);
@@ -679,19 +672,8 @@ export default function App() {
         sceneRef.current?.setInteractionsEnabled(false);
         setActiveNoteId(heartId);
       },
-      onStateChange: ({ progress, elapsed }) => {
+      onStateChange: ({ progress }) => {
         if (!startedRef.current) return;
-
-        // Track current soft story line during tree build-up
-        let nextIdx = -1;
-        for (let i = 0; i < STORY_LINES.length; i++) {
-          const line = STORY_LINES[i];
-          if (elapsed >= line.start && elapsed <= line.end) {
-            nextIdx = i;
-            break;
-          }
-        }
-        setStoryIndex((prev) => (prev === nextIdx ? prev : nextIdx));
 
         if (progress >= 1) {
           setTreeBuilt((prev) => (prev ? prev : true));
@@ -799,7 +781,6 @@ export default function App() {
       finaleTriggeredRef.current = false;
       setFoundIds([]);
       setTreeBuilt(false);
-      setStoryIndex(-1);
       sceneRef.current?.setInteractionsEnabled(true);
       sceneRef.current?.replay();
       setIsReplaying(false);
@@ -861,20 +842,6 @@ export default function App() {
             Tap the glowing hearts
           </p>
         )}
-      </div>
-
-      {/* Soft build story lines shown one at a time */}
-      <div
-        aria-live="polite"
-        className={`safe-bottom-pad pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center pt-12 text-center transition-opacity duration-500 ${
-          phase === 'active' && storyIndex >= 0 && !finaleVisible && activeNoteId === null
-            ? 'opacity-100'
-            : 'opacity-0'
-        }`}
-      >
-        <p className="font-romantic ending-text-shadow max-w-[30ch] text-[clamp(1.22rem,4.8vw,1.65rem)] font-normal italic leading-snug tracking-[0.015em] text-[#fff6e3] text-balance">
-          {storyIndex >= 0 ? STORY_LINES[storyIndex].text : ''}
-        </p>
       </div>
 
       {/* Small romantic note dialog when tapping one of the 5 glowing heart ornaments */}
